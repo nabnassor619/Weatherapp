@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Weather Now — User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --sky:#5BBFEA;
+  --sky-deep:#2478C0;
+  --sky-night:#0E2A4A;
+  --sun:#FFD060;
+  --sand:#FFF3D0;
+  --white:#FFFFFF;
+  --off:#F4F8FD;
+  --text:#0E1A2E;
+  --muted:#5E7394;
+  --card:#FFFFFF;
+  --border:#D8E8F5;
+
+  --r-xl:24px;
+  --r-lg:16px;
+  --r-sm:8px;
+
+  --shadow-soft:0 4px 32px rgba(36,120,192,.10);
+  --shadow-card:0 8px 40px rgba(36,120,192,.13);
+  --shadow-float:0 20px 80px rgba(14,42,74,.22);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--off);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero{
+  position:relative;
+  min-height:100vh;
+  background:linear-gradient(165deg,#0a1f3a 0%,#0f3460 30%,#1464a0 65%,#5BBFEA 100%);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  overflow:hidden;
+  padding:60px 24px;
+}
+
+/* floating orbs */
+.orb{
+  position:absolute;border-radius:50%;
+  filter:blur(80px);opacity:.35;
+  animation:drift 12s ease-in-out infinite alternate;
+}
+.orb1{width:500px;height:500px;background:#5BBFEA;top:-100px;right:-100px}
+.orb2{width:350px;height:350px;background:var(--sun);bottom:-80px;left:-80px;animation-delay:-5s}
+.orb3{width:250px;height:250px;background:#FF9F40;top:40%;left:10%;animation-delay:-9s}
+
+@keyframes drift{
+  from{transform:translateY(0) scale(1)}
+  to{transform:translateY(-30px) scale(1.08)}
+}
+
+/* star field */
+.stars{
+  position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1.5px 1.5px at 70% 30%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,.4), transparent),
+    radial-gradient(1px 1px at 25% 60%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1.5px 1.5px at 90% 55%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1px 1px at 55% 80%, rgba(255,255,255,.4), transparent),
+    radial-gradient(1px 1px at 10% 85%, rgba(255,255,255,.3), transparent);
+}
+
+.hero-badge{
+  position:relative;z-index:2;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(12px);
+  border-radius:40px;
+  padding:6px 20px;
+  font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.85);
+  letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:28px;
+  animation:fadeUp .8s ease both;
+}
+
+.hero-title{
+  position:relative;z-index:2;
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:clamp(52px,9vw,100px);
+  line-height:.95;
+  color:#fff;
+  text-align:center;
+  animation:fadeUp .8s .1s ease both;
+}
+.hero-title em{
+  font-style:normal;
+  background:linear-gradient(90deg,var(--sun) 0%,#FF9F40 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;
+}
+
+.hero-sub{
+  position:relative;z-index:2;
+  font-size:16px;font-weight:300;
+  color:rgba(255,255,255,.7);
+  margin-top:20px;text-align:center;
+  max-width:460px;line-height:1.6;
+  animation:fadeUp .8s .2s ease both;
+}
+
+.hero-chips{
+  position:relative;z-index:2;
+  display:flex;flex-wrap:wrap;gap:10px;
+  justify-content:center;
+  margin-top:32px;
+  animation:fadeUp .8s .3s ease both;
+}
+.chip{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+  border-radius:30px;
+  padding:7px 16px;
+  font-size:12px;font-weight:500;
+  color:rgba(255,255,255,.9);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* hero sun decoration */
+.hero-sun{
+  position:absolute;z-index:1;
+  right:8%;top:50%;transform:translateY(-50%);
+  width:220px;height:220px;
+  animation:spin 60s linear infinite;
+  opacity:.15;
+}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+
+/* Sun SVG rays */
+.hero-sun svg{width:100%;height:100%}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.scroll-cue{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,.4);font-size:11px;letter-spacing:.1em;
+  animation:float 2s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+
+/* ═══════════════════════════════════════════
+   LAYOUT WRAPPER
+═══════════════════════════════════════════ */
+.wrapper{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ═══════════════════════════════════════════
+   SECTION STYLES
+═══════════════════════════════════════════ */
+section{padding:80px 0}
+
+.sec-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--sky-deep);
+  background:rgba(91,191,234,.1);
+  border:1px solid rgba(91,191,234,.25);
+  border-radius:30px;padding:5px 14px;
+  margin-bottom:16px;
+}
+
+.sec-title{
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:clamp(28px,4vw,44px);
+  line-height:1.1;
+  color:var(--text);
+  margin-bottom:14px;
+}
+.sec-title span{color:var(--sky-deep)}
+
+.sec-body{
+  font-size:15px;font-weight:300;
+  color:var(--muted);
+  max-width:540px;
+  line-height:1.75;
+}
+
+/* ═══════════════════════════════════════════
+   PHONE MOCKUP  (pure CSS Pixel shell)
+═══════════════════════════════════════════ */
+.phone-wrap{
+  position:relative;
+  display:inline-block;
+}
+.phone{
+  width:200px;height:432px;
+  background:#0a0a0a;
+  border-radius:38px;
+  padding:8px;
+  box-shadow:
+    0 0 0 1px #1c1c1c,
+    0 0 0 2.5px #080808,
+    var(--shadow-float);
+  position:relative;flex-shrink:0;
+}
+.phone::after{/* camera */
+  content:'';position:absolute;
+  top:15px;left:50%;transform:translateX(-50%);
+  width:10px;height:10px;
+  background:#000;border-radius:50%;
+  box-shadow:0 0 0 1.5px #1a1a1a;
+  z-index:20;
+}
+.phone::before{/* side button */
+  content:'';position:absolute;
+  top:88px;right:-3px;
+  width:3px;height:36px;
+  background:#222;border-radius:0 2px 2px 0;
+}
+.screen{
+  width:100%;height:100%;
+  border-radius:30px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* phone label */
+.phone-label{
+  text-align:center;
+  margin-top:14px;
+  font-size:11px;font-weight:600;
+  color:var(--muted);
+  letter-spacing:.05em;
+}
+
+/* ═══════════════════════════════════════════
+   STEP CARDS
+═══════════════════════════════════════════ */
+.steps{display:flex;flex-direction:column;gap:24px}
+
+.step{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  padding:28px 32px;
+  display:flex;align-items:flex-start;gap:22px;
+  box-shadow:var(--shadow-soft);
+  transition:transform .2s ease,box-shadow .2s ease;
+  animation:slideIn .5s ease both;
+}
+.step:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-card);
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+
+.step-num{
+  font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:800;
+  color:var(--sky-deep);
+  background:rgba(91,191,234,.12);
+  border:1.5px solid rgba(91,191,234,.25);
+  border-radius:50%;
+  width:40px;height:40px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+
+.step-body h3{
+  font-family:'Syne',sans-serif;
+  font-weight:700;font-size:17px;
+  color:var(--text);margin-bottom:6px;
+}
+.step-body p{
+  font-size:13.5px;font-weight:300;
+  color:var(--muted);line-height:1.65;
+}
+.step-body .tag{
+  display:inline-block;
+  background:rgba(91,191,234,.1);
+  color:var(--sky-deep);
+  border-radius:6px;padding:2px 8px;
+  font-size:11px;font-weight:600;
+  margin-top:8px;margin-right:4px;
+}
+.step-body .tag.warn{
+  background:rgba(255,208,96,.15);
+  color:#AA7C00;
+}
+.step-body .tag.success{
+  background:rgba(52,199,89,.1);
+  color:#1A8A3C;
+}
+
+/* ═══════════════════════════════════════════
+   FEATURE BENTO GRID
+═══════════════════════════════════════════ */
+.bento{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.bento-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  padding:28px 24px;
+  box-shadow:var(--shadow-soft);
+  transition:transform .2s,box-shadow .2s;
+  overflow:hidden;
+  position:relative;
+}
+.bento-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card)}
+
+.bento-card.wide{grid-column:span 2}
+.bento-card.tall{grid-row:span 2}
+
+.bc-icon{
+  font-size:32px;margin-bottom:14px;
+  display:block;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.1));
+}
+.bc-title{
+  font-family:'Syne',sans-serif;
+  font-weight:700;font-size:16px;
+  color:var(--text);margin-bottom:8px;
+}
+.bc-body{
+  font-size:13px;font-weight:300;
+  color:var(--muted);line-height:1.7;
+}
+
+/* accent corner */
+.bento-card::before{
+  content:'';
+  position:absolute;top:0;right:0;
+  width:80px;height:80px;
+  border-radius:0 var(--r-xl) 0 100%;
+  opacity:.07;
+}
+.bento-card.sky::before{background:var(--sky)}
+.bento-card.gold::before{background:var(--sun)}
+.bento-card.deep::before{background:var(--sky-deep)}
+
+/* ═══════════════════════════════════════════
+   FEATURE SHOWCASE (side-by-side)
+═══════════════════════════════════════════ */
+.showcase{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:48px;
+  align-items:center;
+}
+.showcase.flip{direction:rtl}
+.showcase.flip>*{direction:ltr}
+
+/* ═══════════════════════════════════════════
+   TIP BOX
+═══════════════════════════════════════════ */
+.tip{
+  background:linear-gradient(135deg,rgba(91,191,234,.08),rgba(36,120,192,.06));
+  border:1px solid rgba(91,191,234,.2);
+  border-left:3px solid var(--sky);
+  border-radius:var(--r-lg);
+  padding:16px 20px;
+  margin-top:20px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.tip-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.tip p{font-size:13px;font-weight:400;color:var(--muted);line-height:1.65}
+.tip strong{color:var(--sky-deep)}
+
+/* ═══════════════════════════════════════════
+   FAQ / SCREEN GALLERY
+═══════════════════════════════════════════ */
+.screen-gallery{
+  display:flex;gap:20px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.sg-item{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.sg-tag{
+  font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--sky-deep);
+  background:rgba(91,191,234,.1);
+  border:1px solid rgba(91,191,234,.2);
+  border-radius:20px;padding:4px 12px;
+}
+
+/* ═══════════════════════════════════════════
+   INLINE SCREEN RENDERERS
+═══════════════════════════════════════════ */
+
+/* ── Splash Screen ── */
+.s-splash{
+  background:linear-gradient(170deg,#A8DEFF 0%,#5BBFEA 60%,#2478C0 100%);
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;
+}
+.splash-top{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;
+}
+.splash-sun{font-size:56px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 6px rgba(255,208,96,.3))}50%{filter:drop-shadow(0 0 20px rgba(255,208,96,.7))}}
+.splash-tagline{font-size:9px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.75);text-transform:uppercase;margin-top:8px}
+.splash-card{
+  background:#fff;border-radius:24px 24px 0 0;
+  padding:22px 20px 16px;
+  text-align:center;
+}
+.splash-title{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#0E1A2E}
+.splash-sub{font-size:9px;color:#7A8FAF;margin:4px 0 14px;line-height:1.5}
+.splash-btn{
+  width:100%;height:36px;border:none;border-radius:18px;
+  background:linear-gradient(90deg,#3A8FD9,#1E5FA8);
+  color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;
+  margin-bottom:8px;letter-spacing:.03em;
+}
+.splash-btn2{
+  width:100%;height:36px;border:1.5px solid #C8D8EE;border-radius:18px;
+  background:transparent;color:#3A8FD9;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+
+/* ── Auth screens ── */
+.s-auth{background:#F4F8FD;height:100%;display:flex;flex-direction:column;padding-top:28px}
+.auth-icon{font-size:34px;text-align:center;margin-bottom:8px}
+.auth-head{text-align:center;padding:0 16px 14px}
+.auth-head h2{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#0E1A2E}
+.auth-head p{font-size:9px;color:#8A9DB5;margin-top:2px}
+.auth-form{padding:0 14px}
+.af-lbl{font-size:8px;font-weight:700;color:#8A9DB5;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.af-field{
+  width:100%;height:32px;background:#fff;border:1.5px solid #DDE4EF;border-radius:9px;
+  padding:0 10px;font-size:10px;color:#0E1A2E;
+  display:flex;align-items:center;margin-bottom:9px;
+}
+.af-field.focus{border-color:#3A8FD9;box-shadow:0 0 0 3px rgba(58,143,217,.1)}
+.auth-btn{
+  width:100%;height:34px;background:linear-gradient(90deg,#3A8FD9,#1E5FA8);
+  border:none;border-radius:10px;color:#fff;font-size:10px;font-weight:700;
+  font-family:inherit;cursor:pointer;letter-spacing:.04em;margin-top:6px;
+}
+.auth-link{text-align:center;font-size:9px;color:#8A9DB5;margin-top:8px}
+.auth-link span{color:#3A8FD9;font-weight:600}
+.af-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.af-fp{font-size:8.5px;color:#3A8FD9;font-weight:600}
+.af-dots{letter-spacing:2px;color:#aaa;font-size:8px}
+
+/* ── Home Screen ── */
+.s-home{
+  background:linear-gradient(170deg,#5BBFEA 0%,#2F8FCC 45%,#1A5FA0 100%);
+  height:100%;display:flex;flex-direction:column;
+  font-family:'DM Sans',sans-serif;
+}
+.home-sb{
+  height:26px;padding:0 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:8px;font-weight:600;color:rgba(255,255,255,.9);
+}
+.home-topbar{display:flex;align-items:center;gap:6px;padding:0 10px 6px}
+.home-loc{
+  flex:1;height:32px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+  border-radius:18px;padding:0 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hl-txt{font-size:9px;font-weight:600;color:#fff}
+.hl-arr{font-size:8px;color:rgba(255,255,255,.6)}
+.home-star-btn{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+
+/* date pills */
+.date-pills{display:flex;gap:6px;padding:0 10px 8px;overflow:hidden}
+.dp{
+  width:38px;flex-shrink:0;
+  background:rgba(255,255,255,.12);border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;padding:5px 0;
+}
+.dp.active{background:rgba(205,120,20,.85)}
+.dp-day{font-size:7.5px;font-weight:600;color:rgba(255,255,255,.8)}
+.dp-num{font-size:13px;font-weight:800;color:#fff}
+
+/* hero */
+.home-date-lbl{font-size:8px;color:rgba(255,255,255,.6);text-align:center;margin-bottom:2px}
+.home-city{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;text-align:center}
+.home-temp{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:#fff;text-align:center;line-height:1}
+.home-icon{font-size:42px;text-align:center;line-height:1}
+.home-cond{font-size:12px;font-weight:700;color:rgba(255,255,255,.9);text-align:center;letter-spacing:.06em}
+.home-sub{font-size:8.5px;color:rgba(255,255,255,.6);text-align:center;margin-top:2px}
+
+/* detail grid */
+.home-details{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px 10px 0}
+.hd-card{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:8px 10px}
+.hd-lbl{font-size:7.5px;color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.04em;margin-bottom:3px}
+.hd-val{font-size:15px;font-weight:800;color:#fff}
+.hd-sub{font-size:7.5px;color:rgba(255,255,255,.55);margin-top:1px}
+
+/* bottom nav */
+.home-bnav{
+  margin-top:auto;background:#fff;
+  display:flex;border-top:1px solid #EEF1F6;padding:5px 0 4px;
+}
+.hbn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.hbn-icon{font-size:12px}
+.hbn-lbl{font-size:7.5px;font-weight:600}
+.hbn-active .hbn-lbl{color:#3A8FD9}
+.hbn-inactive .hbn-lbl{color:#B0BAC9}
+
+/* ── Forecast Screen ── */
+.s-forecast{
+  background:linear-gradient(170deg,#5BBFEA 0%,#2F8FCC 100%);
+  height:100%;display:flex;flex-direction:column;
+}
+.fc-header{padding:10px 12px 6px;display:flex;align-items:center;gap:6px}
+.fc-back{font-size:14px;color:rgba(255,255,255,.8)}
+.fc-title{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff}
+.fc-date{font-size:8px;color:rgba(255,255,255,.6)}
+.fc-pills{display:flex;gap:6px;padding:0 10px 8px;overflow:hidden}
+.fc-body{flex:1;padding:0 10px;display:flex;flex-direction:column;gap:0}
+.fc-hero{text-align:center;padding:10px 0 6px}
+.fc-icon-lg{font-size:44px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.2))}
+.fc-cond{font-size:14px;font-weight:800;color:#fff;letter-spacing:.06em;margin-top:4px}
+.fc-list-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.06em;margin:6px 0 6px}
+.fc-row{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.12);border-radius:10px;
+  padding:8px 10px;margin-bottom:6px;
+}
+.fc-time{font-size:10px;font-weight:600;color:#fff;width:52px;flex-shrink:0}
+.fc-row-icon{font-size:18px}
+.fc-row-info{flex:1}
+.fc-row-cond{font-size:9px;font-weight:600;color:rgba(255,255,255,.9)}
+.fc-row-wind{font-size:8px;color:rgba(255,255,255,.6)}
+.fc-row-temp{font-size:14px;font-weight:800;color:#fff}
+
+/* ── Favorites Screen ── */
+.s-favs{background:#F4F8FD;height:100%;display:flex;flex-direction:column}
+.fav-hdr{
+  background:linear-gradient(135deg,#3A8FD9,#1A5FA8);
+  padding:28px 14px 14px;
+}
+.fav-hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fh-left{}
+.fh-greet{font-size:8.5px;color:rgba(255,255,255,.7)}
+.fh-name{font-size:13px;font-weight:800;color:#fff}
+.fh-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#FFD060,#FF8C20);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#fff;
+}
+.fav-hdr-title{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff}
+.fav-hdr-sub{font-size:8.5px;color:rgba(255,255,255,.7);margin-top:2px}
+.fav-list{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.fc-card{
+  border-radius:13px;padding:10px 11px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+}
+.fc-card-icon{font-size:26px;flex-shrink:0}
+.fc-card-body{flex:1}
+.fc-card-city{font-size:12px;font-weight:700;color:#fff}
+.fc-card-country{font-size:8px;color:rgba(255,255,255,.7)}
+.fc-card-cond{font-size:9px;color:rgba(255,255,255,.85);margin-top:2px}
+.fc-card-meta{display:flex;gap:7px;margin-top:2px}
+.fc-card-meta span{font-size:7.5px;color:rgba(255,255,255,.6)}
+.fc-card-temp{font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
+.gc-london{background:linear-gradient(135deg,#5A9ECF,#2D6B9E)}
+.gc-dubai{background:linear-gradient(135deg,#D4843A,#8B4E18)}
+.gc-muscat{background:linear-gradient(135deg,#D4703A,#8B3E18)}
+.gc-berlin{background:linear-gradient(135deg,#5A9ECF,#2D6B9E)}
+
+/* ── Choose Location ── */
+.s-chooseloc{
+  background:rgba(0,0,0,.4);
+  height:100%;display:flex;flex-direction:column;
+  justify-content:flex-end;
+}
+.cl-sheet{
+  background:#fff;border-radius:24px 24px 0 0;
+  padding:16px 14px;
+  height:82%;
+  display:flex;flex-direction:column;
+}
+.cl-handle{width:32px;height:4px;background:#DDE4EF;border-radius:2px;margin:0 auto 14px}
+.cl-title{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#0E1A2E;margin-bottom:10px}
+.cl-search{
+  height:32px;background:#F4F8FD;border:1.5px solid #DDE4EF;border-radius:10px;
+  padding:0 10px;display:flex;align-items:center;gap:6px;margin-bottom:10px;
+}
+.cl-search-icon{font-size:11px;color:#8A9DB5}
+.cl-search-txt{font-size:10px;color:#B0BAC9}
+.cl-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 4px;border-bottom:1px solid #F0F4F8;
+}
+.cl-flag{font-size:16px}
+.cl-city{font-size:11px;font-weight:600;color:#0E1A2E}
+.cl-country{font-size:9px;color:#8A9DB5}
+
+/* ── Dialog ── */
+.dialog-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.38);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;
+}
+.dialog{
+  background:#fff;border-radius:16px;padding:18px 16px 14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);width:100%;
+}
+.dialog h3{font-size:13px;font-weight:700;color:#0E1A2E;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.dialog p{font-size:10px;color:#5E7394;line-height:1.55;margin-bottom:12px}
+.dialog-btns{display:flex;justify-content:flex-end;gap:10px}
+.db-cancel{font-size:10px;font-weight:600;color:#8A9DB5;cursor:pointer}
+.db-confirm{font-size:10px;font-weight:700;color:#3A8FD9;cursor:pointer}
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider{
+  height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:0 auto;max-width:600px;
+}
+
+/* ═══════════════════════════════════════════
+   STATUS BAR INSIDE PHONES
+═══════════════════════════════════════════ */
+.sb-inner{
+  height:24px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;
+  font-size:8px;font-weight:600;color:rgba(255,255,255,.9);
+  position:relative;z-index:10;
+}
+.sb-inner.dark{color:rgba(14,26,46,.8)}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{
+  background:var(--sky-night);
+  padding:60px 24px 40px;
+  text-align:center;
+}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:#fff;margin-bottom:6px}
+.footer-logo em{font-style:normal;color:var(--sun)}
+.footer-sub{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:32px}
+.footer-divider{height:1px;background:rgba(255,255,255,.08);max-width:400px;margin:0 auto 24px}
+.footer-copy{font-size:11px;color:rgba(255,255,255,.25);letter-spacing:.04em}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:768px){
+  .bento{grid-template-columns:1fr}
+  .bento-card.wide{grid-column:span 1}
+  .showcase{grid-template-columns:1fr}
+  .showcase.flip{direction:ltr}
+  .screen-gallery{gap:16px}
+  .phone{width:160px;height:346px}
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════ */
+.reveal{
+  opacity:0;transform:translateY(28px);
+  transition:opacity .6s ease,transform .6s ease;
+}
+.reveal.visible{opacity:1;transform:none}
+
+/* numbered section marker */
+.sec-num{
+  font-family:'Syne',sans-serif;
+  font-size:80px;font-weight:800;
+  color:rgba(91,191,234,.07);
+  position:absolute;right:0;top:-20px;
+  line-height:1;pointer-events:none;
+  user-select:none;
+}
+
+/* big quote */
+.blockquote{
+  background:linear-gradient(135deg,rgba(91,191,234,.07),rgba(36,120,192,.04));
+  border-left:4px solid var(--sky);
+  border-radius:0 var(--r-lg) var(--r-lg) 0;
+  padding:20px 24px;
+  font-size:16px;font-weight:300;
+  color:var(--text);
+  line-height:1.7;
+  font-style:italic;
+  margin:32px 0;
+}
+.blockquote cite{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:8px;font-weight:600}
+
+/* inline kbd */
+kbd{
+  background:#F0F4F8;border:1px solid #C8D4E0;border-radius:5px;
+  padding:2px 7px;font-size:11px;font-weight:600;color:var(--text);
+  font-family:'DM Sans',sans-serif;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<div class="hero">
+  <div class="stars"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- sun rings decoration -->
+  <div class="hero-sun">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="40" fill="#FFD060" opacity=".9"/>
+      <line x1="100" y1="10" x2="100" y2="30" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="100" y1="170" x2="100" y2="190" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="10" y1="100" x2="30" y2="100" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="170" y1="100" x2="190" y2="100" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="30" y1="30" x2="44" y2="44" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="156" y1="156" x2="170" y2="170" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="170" y1="30" x2="156" y2="44" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+      <line x1="44" y1="156" x2="30" y2="170" stroke="#FFD060" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="hero-badge">📖 Complete User Guide</div>
+
+  <h1 class="hero-title">
+    Weather<br>
+    <em>Now</em>
+  </h1>
+
+  <p class="hero-sub">Your complete guide to real-time weather across the globe — from first launch to mastering your favorites.</p>
+
+  <div class="hero-chips">
+    <div class="chip">☀️ Real-Time Weather</div>
+    <div class="chip">⭐ Favorite Cities</div>
+    <div class="chip">📅 5-Day Forecasts</div>
+    <div class="chip">⏱ Hourly Breakdown</div>
+    <div class="chip">🌡️ Temperature Trends</div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>SCROLL TO EXPLORE</span>
+    <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+      <path d="M1 1L8 8L15 1" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     1. OVERVIEW
+════════════════════════════════════════ -->
+<section id="overview" style="background:#fff">
+  <div class="wrapper">
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">
+      <div>
+        <div class="sec-eyebrow">🌍 Overview</div>
+        <h2 class="sec-title">What is <span>Weather Now?</span></h2>
+        <p class="sec-body">Weather Now is a beautifully designed Android app that delivers real-time weather conditions for cities worldwide. Whether you're planning your morning commute or keeping tabs on cities you care about, Weather Now puts the forecast right in your pocket.</p>
+
+        <div class="tip" style="margin-top:24px">
+          <div class="tip-icon">✨</div>
+          <p>Weather Now covers <strong>30 cities across the globe</strong> with live conditions, hourly and 5-day forecasts, temperature trend charts, and a personal favorites collection — all in a clean, intuitive interface.</p>
+        </div>
+      </div>
+
+      <!-- Splash phone -->
+      <div style="display:flex;justify-content:center">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-splash">
+                <div class="splash-top">
+                  <div class="splash-sun">☀️</div>
+                  <div class="splash-tagline">Real-Time Global Weather</div>
+                </div>
+                <div class="splash-card">
+                  <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#0E1A2E">Weather Now</div>
+                  <div style="font-size:9px;color:#7A8FAF;margin:4px 0 14px;line-height:1.5">Real-time weather for 30 cities<br>across the globe 🌍</div>
+                  <button class="splash-btn">Get Started</button>
+                  <button class="splash-btn2" style="margin-top:6px">I Already Have an Account</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-label">Front Page</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+
+<!-- ════════════════════════════════════════
+     2. GETTING STARTED
+════════════════════════════════════════ -->
+<section id="getting-started">
+  <div class="wrapper">
+    <div class="reveal" style="text-align:center;margin-bottom:52px">
+      <div class="sec-eyebrow" style="justify-content:center">🚀 Getting Started</div>
+      <h2 class="sec-title">Your first three minutes</h2>
+      <p class="sec-body" style="margin:0 auto">From download to your first live forecast — here's exactly what to do.</p>
+    </div>
+
+    <!-- phones row -->
+    <div class="reveal" style="display:flex;justify-content:center;gap:28px;margin-bottom:52px;flex-wrap:wrap">
+
+      <!-- Create Account -->
+      <div class="sg-item">
+        <div class="sg-tag">Step 1 — Register</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-auth">
+              <div class="sb-inner dark">
+                <span>9:41</span><span>●●● 🔋</span>
+              </div>
+              <div class="auth-icon">✨</div>
+              <div class="auth-head">
+                <h2>Create Account</h2>
+                <p>Join Weather Now — it's free</p>
+              </div>
+              <div class="auth-form">
+                <div class="af-lbl">Full Name</div>
+                <div class="af-field focus" style="font-size:10px;color:#0E1A2E;font-weight:500">Nabeel</div>
+                <div class="af-lbl">Email Address</div>
+                <div class="af-field focus" style="font-size:9.5px;color:#0E1A2E;font-weight:500">Nab.nassor@gmail.com</div>
+                <div class="af-lbl">Password</div>
+                <div class="af-field"><span class="af-dots">●●●●●●●●</span></div>
+                <div class="af-lbl">Confirm Password</div>
+                <div class="af-field" style="margin-bottom:12px"><span class="af-dots">●●●●●●●●</span></div>
+                <button class="auth-btn">CREATE ACCOUNT</button>
+                <div class="auth-link">Already have an account? <span>Sign In</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login -->
+      <div class="sg-item">
+        <div class="sg-tag">Step 2 — Sign In</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-auth">
+              <div class="sb-inner dark"><span>9:41</span><span>●●● 🔋</span></div>
+              <div style="margin-top:20px" class="auth-icon">🌤️</div>
+              <div class="auth-head">
+                <h2>Welcome Back</h2>
+                <p>Sign in to your account</p>
+              </div>
+              <div class="auth-form">
+                <div class="af-lbl">Email Address</div>
+                <div class="af-field"><span style="font-size:9.5px;color:#B0BAC9">Enter your email</span></div>
+                <div class="af-row">
+                  <span class="af-lbl" style="margin-bottom:0">Password</span>
+                  <span class="af-fp">Forgot Password?</span>
+                </div>
+                <div class="af-field" style="margin-top:3px;margin-bottom:14px"><span style="font-size:9.5px;color:#B0BAC9">Enter your password</span></div>
+                <button class="auth-btn">SIGN IN</button>
+                <div class="auth-link" style="margin-top:8px">Don't have an account? <span>Register</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home -->
+      <div class="sg-item">
+        <div class="sg-tag">Step 3 — Live Weather</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-home">
+              <div class="sb-inner"><span>9:41</span><span>●●● 🔋</span></div>
+              <div class="home-topbar">
+                <div class="home-loc">
+                  <span class="hl-txt">🇬🇧 London, United Kingdom</span>
+                  <span class="hl-arr">▾</span>
+                </div>
+                <div class="home-star-btn">☆</div>
+              </div>
+              <div class="date-pills">
+                <div class="dp active"><span class="dp-day">SAT</span><span class="dp-num">2</span></div>
+                <div class="dp"><span class="dp-day">SUN</span><span class="dp-num">3</span></div>
+                <div class="dp"><span class="dp-day">MON</span><span class="dp-num">4</span></div>
+                <div class="dp"><span class="dp-day">TUE</span><span class="dp-num">5</span></div>
+                <div class="dp"><span class="dp-day">WED</span><span class="dp-num">6</span></div>
+              </div>
+              <div class="home-date-lbl">Sat, May 2</div>
+              <div class="home-city">London</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                <div class="home-temp">17°</div>
+                <div style="font-size:34px;padding-top:4px">☁️</div>
+              </div>
+              <div class="home-cond">OVERCAST CLOUDS</div>
+              <div class="home-sub">L:17° H:17° · Feels like 16°C</div>
+              <div class="home-details">
+                <div class="hd-card"><div class="hd-lbl">💨 WIND</div><div class="hd-val">1.9</div><div class="hd-sub">m/s · SW · Light</div></div>
+                <div class="hd-card"><div class="hd-lbl">💧 HUMIDITY</div><div class="hd-val">58%</div><div class="hd-sub">Comfortable</div></div>
+              </div>
+              <div class="home-bnav">
+                <div class="hbn-item hbn-active"><span class="hbn-icon">🏠</span><span class="hbn-lbl">Home</span></div>
+                <div class="hbn-item hbn-inactive"><span class="hbn-icon">☆</span><span class="hbn-lbl">Favorites</span></div>
+                <div class="hbn-item hbn-inactive"><span class="hbn-icon">←</span><span class="hbn-lbl">Logout</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Steps list -->
+    <div class="reveal steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Create your free account</h3>
+          <p>Tap <strong>Get Started</strong> on the front page. Fill in your full name, email address, and choose a password (minimum 6 characters). Re-enter your password to confirm, then tap <strong>CREATE ACCOUNT</strong>.</p>
+          <span class="tag success">✓ Free forever</span>
+          <span class="tag">🔒 Secure sign-up</span>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.1s">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h3>Sign in on return visits</h3>
+          <p>Already registered? Tap <strong>I Already Have an Account</strong> from the front page, enter your email and password, and tap <strong>SIGN IN</strong>. Use <em>Forgot Password?</em> if you need to reset your credentials.</p>
+          <span class="tag">📧 Email login</span>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.2s">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h3>See your live weather instantly</h3>
+          <p>After signing in, the app loads the Home screen with real-time weather for your selected city — temperature, condition, wind speed, humidity, cloud cover, and country code, all updated live.</p>
+          <span class="tag success">✓ Live data</span>
+          <span class="tag">🌐 30 global cities</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+
+<!-- ════════════════════════════════════════
+     3. HOME SCREEN DEEP DIVE
+════════════════════════════════════════ -->
+<section id="home" style="background:#fff">
+  <div class="wrapper">
+    <div class="showcase reveal">
+      <div>
+        <div class="sec-eyebrow">🏠 Home Screen</div>
+        <h2 class="sec-title">Everything at a <span>glance</span></h2>
+        <p class="sec-body">The Home screen is your command centre. Every element is designed to give you the most important weather information without needing to dig deeper — unless you want to.</p>
+
+        <div class="steps" style="margin-top:28px">
+          <div class="step" style="padding:18px 20px">
+            <div class="step-num" style="width:34px;height:34px;font-size:11px">A</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Location Selector</h3>
+              <p>Tap the city name bar at the top to open the <strong>Choose Location</strong> sheet. Scroll through 30 cities or type in the search bar to filter instantly.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:18px 20px">
+            <div class="step-num" style="width:34px;height:34px;font-size:11px">B</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Day Selector Strip</h3>
+              <p>The 5-day strip (SAT · SUN · MON · TUE · WED) lets you jump to any day's forecast. The active day is highlighted in <strong>amber-orange</strong>.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:18px 20px">
+            <div class="step-num" style="width:34px;height:34px;font-size:11px">C</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Detail Cards</h3>
+              <p>Four cards show <strong>Wind</strong> (speed, direction, intensity), <strong>Humidity</strong> (percentage + label), <strong>Cloud Cover</strong> (%), and <strong>Country</strong> code.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:18px 20px">
+            <div class="step-num" style="width:34px;height:34px;font-size:11px">D</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">⭐ Favorite Button</h3>
+              <p>The star icon in the top-right corner adds the current city to your personal collection. If it's already saved, a friendly reminder dialog appears.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home phone detailed -->
+      <div style="display:flex;justify-content:center">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-home">
+                <div class="sb-inner"><span>1:59</span><span>▲▲▲ 🔋</span></div>
+                <div class="home-topbar">
+                  <div class="home-loc">
+                    <span class="hl-txt">🇬🇧 London, United Kingdom</span>
+                    <span class="hl-arr">▾</span>
+                  </div>
+                  <div class="home-star-btn" style="background:rgba(255,208,96,.3)">⭐</div>
+                </div>
+                <div class="date-pills">
+                  <div class="dp active"><span class="dp-day">SAT</span><span class="dp-num">2</span></div>
+                  <div class="dp"><span class="dp-day">SUN</span><span class="dp-num">3</span></div>
+                  <div class="dp"><span class="dp-day">MON</span><span class="dp-num">4</span></div>
+                  <div class="dp"><span class="dp-day">TUE</span><span class="dp-num">5</span></div>
+                  <div class="dp"><span class="dp-day">WED</span><span class="dp-num">6</span></div>
+                </div>
+                <div class="home-date-lbl">Sat, May 2</div>
+                <div class="home-city">London</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:4px">
+                  <div class="home-temp" style="font-size:44px">17°</div>
+                  <div style="font-size:32px;padding-top:4px">☁️</div>
+                </div>
+                <div class="home-cond" style="font-size:11px">OVERCAST CLOUDS</div>
+                <div class="home-sub">L:17° H:17° · Feels like 16°C</div>
+                <div class="home-details">
+                  <div class="hd-card"><div class="hd-lbl">💨 WIND</div><div class="hd-val">1.9</div><div class="hd-sub">m/s · SW · Light</div></div>
+                  <div class="hd-card"><div class="hd-lbl">💧 HUMIDITY</div><div class="hd-val">58%</div><div class="hd-sub">Comfortable</div></div>
+                  <div class="hd-card"><div class="hd-lbl">☁️ CLOUDS</div><div class="hd-val">91%</div><div class="hd-sub">Overcast</div></div>
+                  <div class="hd-card"><div class="hd-lbl">🌍 COUNTRY</div><div class="hd-val" style="font-size:12px">GB</div><div class="hd-sub">United Kingdom</div></div>
+                </div>
+                <div class="home-bnav">
+                  <div class="hbn-item hbn-active"><span class="hbn-icon">🏠</span><span class="hbn-lbl">Home</span></div>
+                  <div class="hbn-item hbn-inactive"><span class="hbn-icon">☆</span><span class="hbn-lbl">Favorites</span></div>
+                  <div class="hbn-item hbn-inactive"><span class="hbn-icon">←</span><span class="hbn-lbl">Logout</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-label">Home Screen — London</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip reveal" style="margin-top:40px;max-width:680px">
+      <div class="tip-icon">💡</div>
+      <p>Scroll down on the Home screen to see the <strong>Hourly Forecast strip</strong> (showing Now, 7 PM, 10 PM, 1 AM…), a live <strong>Temperature Trend chart</strong> spanning 24 hours, and the <strong>View 5-Day Forecast</strong> button.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     4. CHOOSING A CITY
+════════════════════════════════════════ -->
+<section id="location" style="background:linear-gradient(180deg,#F4F8FD 0%,#EBF4FC 100%)">
+  <div class="wrapper">
+    <div class="showcase flip reveal">
+      <div>
+        <div class="sec-eyebrow">📍 Location</div>
+        <h2 class="sec-title">Choosing your <span>city</span></h2>
+        <p class="sec-body">Weather Now covers 30 cities globally. Switching is instant — tap, select, done.</p>
+
+        <div class="steps" style="margin-top:28px">
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">1</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Open the location picker</h3>
+              <p>Tap the city name bar at the top of the Home screen. A <strong>bottom sheet</strong> slides up showing all available cities with their country flags.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">2</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Search or scroll</h3>
+              <p>Type any city name in the search bar to filter the list in real time, or simply scroll to find your city. Cities are listed with their flag emoji and country name.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">3</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Tap to load</h3>
+              <p>Tap any city row and the Home screen updates instantly with live data for that location — no refresh needed.</p>
+              <span class="tag success">✓ Instant update</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-chooseloc">
+                <!-- blurred home behind -->
+                <div style="position:absolute;inset:0;background:linear-gradient(170deg,#5BBFEA,#2478C0);opacity:.5"></div>
+                <div class="cl-sheet">
+                  <div class="cl-handle"></div>
+                  <div class="cl-title">Choose Location</div>
+                  <div class="cl-search">
+                    <span class="cl-search-icon">🔍</span>
+                    <span class="cl-search-txt">Search your city...</span>
+                  </div>
+                  <div class="cl-item"><span class="cl-flag">🇬🇧</span><div><div class="cl-city">London</div><div class="cl-country">United Kingdom</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇫🇷</span><div><div class="cl-city">Paris</div><div class="cl-country">France</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇩🇪</span><div><div class="cl-city">Berlin</div><div class="cl-country">Germany</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇮🇹</span><div><div class="cl-city">Rome</div><div class="cl-country">Italy</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇪🇸</span><div><div class="cl-city">Madrid</div><div class="cl-country">Spain</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇳🇱</span><div><div class="cl-city">Amsterdam</div><div class="cl-country">Netherlands</div></div></div>
+                  <div class="cl-item"><span class="cl-flag">🇺🇸</span><div><div class="cl-city">New York</div><div class="cl-country">United States</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-label">Choose Location Sheet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     5. FORECASTS
+════════════════════════════════════════ -->
+<section id="forecasts" style="background:#fff">
+  <div class="wrapper">
+    <div class="reveal" style="text-align:center;margin-bottom:52px">
+      <div class="sec-eyebrow" style="justify-content:center">📅 Forecasts</div>
+      <h2 class="sec-title">See what's <span>coming</span></h2>
+      <p class="sec-body" style="margin:0 auto">Two forecast views keep you ahead of the weather — hour by hour and day by day.</p>
+    </div>
+
+    <div class="reveal" style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin-bottom:48px">
+      <!-- Hourly -->
+      <div class="sg-item">
+        <div class="sg-tag">Hourly Forecast</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-forecast">
+              <div class="sb-inner"><span>2:22</span><span>▲▲▲ 🔋</span></div>
+              <div class="fc-header">
+                <span class="fc-back">←</span>
+                <div><div class="fc-title">Muscat</div><div class="fc-date">Sat, May 2</div></div>
+              </div>
+              <div class="fc-pills">
+                <div class="dp active" style="width:42px"><span class="dp-day">SAT</span><span class="dp-num">2</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">SUN</span><span class="dp-num">3</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">MON</span><span class="dp-num">4</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">TUE</span><span class="dp-num">5</span></div>
+              </div>
+              <div class="fc-hero">
+                <div class="fc-icon-lg">☀️</div>
+                <div class="fc-cond">CLEAR</div>
+              </div>
+              <div style="padding:0 10px">
+                <div class="fc-list-lbl">← Sat, May 2</div>
+                <div class="fc-row">
+                  <span class="fc-time">4:00 PM</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 4.6 m/s · 💧 31%</div></div>
+                  <span class="fc-row-temp">35°</span>
+                </div>
+                <div class="fc-row">
+                  <span class="fc-time">7:00 PM</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 3.0 m/s · 💧 29%</div></div>
+                  <span class="fc-row-temp">34°</span>
+                </div>
+                <div class="fc-row">
+                  <span class="fc-time">10:00 PM</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 4.6 m/s · 💧 28%</div></div>
+                  <span class="fc-row-temp">33°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Day -->
+      <div class="sg-item">
+        <div class="sg-tag">5-Day Forecast</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-forecast">
+              <div class="sb-inner"><span>2:21</span><span>▲▲▲ 🔋</span></div>
+              <div class="fc-header">
+                <span class="fc-back">←</span>
+                <div><div class="fc-title">Muscat</div><div class="fc-date">Sat, May 2</div></div>
+              </div>
+              <div class="fc-pills">
+                <div class="dp active" style="width:42px"><span class="dp-day">SAT</span><span class="dp-num">2</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">SUN</span><span class="dp-num">3</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">MON</span><span class="dp-num">4</span></div>
+                <div class="dp" style="width:42px"><span class="dp-day">TUE</span><span class="dp-num">5</span></div>
+              </div>
+              <div class="fc-hero">
+                <div class="fc-icon-lg">☀️</div>
+                <div class="fc-cond">CLEAR</div>
+              </div>
+              <div style="padding:0 10px">
+                <div class="fc-list-lbl" style="margin-bottom:5px">5-Day Forecast</div>
+                <div class="fc-row">
+                  <span class="fc-time" style="color:#FFD060;font-weight:700">Today</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 3.0 m/s</div></div>
+                  <span class="fc-row-temp">35°/33°</span>
+                </div>
+                <div class="fc-row">
+                  <span class="fc-time" style="color:#FFD060;font-weight:700">Tomorrow</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 3.5 m/s</div></div>
+                  <span class="fc-row-temp">36°/32°</span>
+                </div>
+                <div class="fc-row">
+                  <span class="fc-time">Mon</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 1.5 m/s</div></div>
+                  <span class="fc-row-temp">35°/32°</span>
+                </div>
+                <div class="fc-row">
+                  <span class="fc-time">Tue</span>
+                  <span class="fc-row-icon">☀️</span>
+                  <div class="fc-row-info"><div class="fc-row-cond">Clear</div><div class="fc-row-wind">💨 3.8 m/s</div></div>
+                  <span class="fc-row-temp">35°/29°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- feature explainer -->
+    <div class="bento reveal">
+      <div class="bento-card sky">
+        <span class="bc-icon">⏱</span>
+        <div class="bc-title">Hourly Forecast</div>
+        <div class="bc-body">See conditions every 3 hours — temperature, wind speed, and humidity — for the selected day. Tap any day pill to switch days instantly.</div>
+      </div>
+      <div class="bento-card gold">
+        <span class="bc-icon">📅</span>
+        <div class="bc-title">5-Day Forecast</div>
+        <div class="bc-body">Each day shows the weather icon, condition label, wind speed, and high/low temperature range. Tap a day to see its hourly breakdown.</div>
+      </div>
+      <div class="bento-card deep">
+        <span class="bc-icon">📈</span>
+        <div class="bc-title">Temperature Trend</div>
+        <div class="bc-body">A smooth line chart shows how temperature rises and falls across a 24-hour window, plotted against real hourly data points.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     6. FAVORITES
+════════════════════════════════════════ -->
+<section id="favorites" style="background:linear-gradient(180deg,#F4F8FD 0%,#EBF4FC 100%)">
+  <div class="wrapper">
+    <div class="showcase reveal">
+      <div>
+        <div class="sec-eyebrow">⭐ Favorites</div>
+        <h2 class="sec-title">Build your <span>collection</span></h2>
+        <p class="sec-body">Save the cities that matter to you. Your Favorites page shows live weather for every saved city — at a glance, no searching needed.</p>
+
+        <div class="blockquote">
+          "Muscat is already in your favorites collection. You're all set to track its weather!"
+          <cite>— Smart duplicate detection dialog</cite>
+        </div>
+
+        <div class="steps" style="margin-top:0">
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">1</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Add a city</h3>
+              <p>On the Home screen, tap the <kbd>⭐</kbd> star button in the top-right. A dialog asks <em>"Would you like to add [City] to your personal favorite collection for quick access?"</em> — tap <strong>YES, ADD IT!</strong></p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">2</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">Duplicate protection</h3>
+              <p>If you try to add a city you've already saved, the app recognises this and shows an <em>"Already a Favorite!"</em> notice with the option to <strong>REMOVE CITY</strong> or <strong>KEEP IT</strong>.</p>
+              <span class="tag warn">⚠️ No duplicates allowed</span>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 18px">
+            <div class="step-num" style="width:32px;height:32px;font-size:11px">3</div>
+            <div class="step-body">
+              <h3 style="font-size:14px">View & manage favorites</h3>
+              <p>Tap <strong>Favorites</strong> in the bottom navigation bar. Each city card shows its icon, country flag, current condition, wind, humidity, and live temperature. Tap the 🗑 delete icon to remove a city.</p>
+              <span class="tag success">✓ Live weather per card</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap">
+        <!-- Favorites list phone -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-favs">
+                <div class="sb-inner"><span>2:24</span><span>▲▲▲ 🔋</span></div>
+                <div class="fav-hdr">
+                  <div class="fav-hdr-top">
+                    <div class="fh-left">
+                      <div class="fh-greet">Signed in as</div>
+                      <div class="fh-name">Nabeel</div>
+                    </div>
+                    <div class="fh-avatar">N</div>
+                  </div>
+                  <div class="fav-hdr-title">⭐  My Favorites</div>
+                  <div class="fav-hdr-sub">Saved cities with live weather</div>
+                </div>
+                <div class="fav-list">
+                  <div class="fc-card gc-berlin">
+                    <span class="fc-card-icon">☀️</span>
+                    <div class="fc-card-body">
+                      <div class="fc-card-city">Berlin</div>
+                      <div class="fc-card-country">🇩🇪 Germany</div>
+                      <div class="fc-card-cond">Clear Sky</div>
+                      <div class="fc-card-meta"><span>💨 4.7 m/s</span><span>💧 35%</span></div>
+                    </div>
+                    <div class="fc-card-temp">24°</div>
+                  </div>
+                  <div class="fc-card" style="background:linear-gradient(135deg,#6A9AB5,#38687F)">
+                    <span class="fc-card-icon">☁️</span>
+                    <div class="fc-card-body">
+                      <div class="fc-card-city">London</div>
+                      <div class="fc-card-country">🇬🇧 United Kingdom</div>
+                      <div class="fc-card-cond">Overcast Clouds</div>
+                      <div class="fc-card-meta"><span>💨 1.9 m/s</span><span>💧 66%</span></div>
+                    </div>
+                    <div class="fc-card-temp">16°</div>
+                  </div>
+                  <div class="fc-card gc-muscat">
+                    <span class="fc-card-icon">☀️</span>
+                    <div class="fc-card-body">
+                      <div class="fc-card-city">Muscat</div>
+                      <div class="fc-card-country">🇴🇲 Oman</div>
+                      <div class="fc-card-cond">Clear Sky</div>
+                      <div class="fc-card-meta"><span>💨 6.1 m/s</span><span>💧 31%</span></div>
+                    </div>
+                    <div class="fc-card-temp">35°</div>
+                  </div>
+                </div>
+                <div class="home-bnav">
+                  <div class="hbn-item hbn-inactive"><span class="hbn-icon">🏠</span><span class="hbn-lbl">Home</span></div>
+                  <div class="hbn-item hbn-active"><span class="hbn-icon">⭐</span><span class="hbn-lbl">Favorites</span></div>
+                  <div class="hbn-item hbn-inactive"><span class="hbn-icon">←</span><span class="hbn-lbl">Logout</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-label">Favorites Page</div>
+        </div>
+
+        <!-- Dialog phone -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div style="background:linear-gradient(170deg,#5BBFEA,#2478C0);height:100%;position:relative">
+                <div class="sb-inner"><span>2:25</span><span>▲▲▲ 🔋</span></div>
+                <!-- dim bg -->
+                <div class="dialog-overlay">
+                  <div class="dialog">
+                    <h3>⭐ Already a Favorite!</h3>
+                    <p>Good news! Muscat is already in your favorites collection. You're all set to track its weather!</p>
+                    <div class="dialog-btns">
+                      <span class="db-cancel">REMOVE CITY</span>
+                      <span class="db-confirm">KEEP IT</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-label">Duplicate Alert</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     7. DIALOGS & SMART ALERTS
+════════════════════════════════════════ -->
+<section id="dialogs" style="background:#fff">
+  <div class="wrapper">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="sec-eyebrow" style="justify-content:center">💬 Smart Dialogs</div>
+      <h2 class="sec-title">The app talks <span>back to you</span></h2>
+      <p class="sec-body" style="margin:0 auto">Weather Now uses friendly, context-aware dialogs to guide every action — never leaving you guessing.</p>
+    </div>
+
+    <div class="bento reveal" style="grid-template-columns:1fr 1fr;max-width:760px;margin:0 auto">
+      <div class="bento-card sky">
+        <span class="bc-icon">✨</span>
+        <div class="bc-title">"Capture the Weather!"</div>
+        <div class="bc-body">Triggered when you tap ⭐ on a new city. Asks if you'd like to add it to your favorites. Tap <strong>YES, ADD IT!</strong> to save, or <strong>NOT NOW</strong> to dismiss.</div>
+      </div>
+      <div class="bento-card gold">
+        <span class="bc-icon">⭐</span>
+        <div class="bc-title">"Already a Favorite!"</div>
+        <div class="bc-body">Shown when you tap ⭐ on a city already in your collection. You can either <strong>REMOVE CITY</strong> from favorites or <strong>KEEP IT</strong> as-is.</div>
+      </div>
+      <div class="bento-card deep wide">
+        <span class="bc-icon">👋</span>
+        <div class="bc-title">"Welcome Back!" — City Reminder</div>
+        <div class="bc-body">When you navigate to a city that's already in your favorites, the app greets you with a subtle "Welcome Back! You are currently viewing [City]. This city is already one of your favorites!" banner. Tap <strong>GREAT!</strong> to continue.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     8. NAVIGATION
+════════════════════════════════════════ -->
+<section id="navigation" style="background:linear-gradient(180deg,#F4F8FD,#EBF4FC)">
+  <div class="wrapper">
+    <div class="reveal" style="text-align:center;margin-bottom:40px">
+      <div class="sec-eyebrow" style="justify-content:center">🧭 Navigation</div>
+      <h2 class="sec-title">Getting around the <span>app</span></h2>
+    </div>
+
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:680px;margin:0 auto">
+      <div class="bento-card sky" style="text-align:center">
+        <span class="bc-icon" style="font-size:28px">🏠</span>
+        <div class="bc-title">Home</div>
+        <div class="bc-body">Current conditions, detail cards, hourly strip, trend chart, and forecast access.</div>
+      </div>
+      <div class="bento-card gold" style="text-align:center">
+        <span class="bc-icon" style="font-size:28px">⭐</span>
+        <div class="bc-title">Favorites</div>
+        <div class="bc-body">All your saved cities with live weather at a glance. Add or remove anytime.</div>
+      </div>
+      <div class="bento-card deep" style="text-align:center">
+        <span class="bc-icon" style="font-size:28px">←</span>
+        <div class="bc-title">Logout</div>
+        <div class="bc-body">Sign out of your account securely. Your favorites and preferences are saved.</div>
+      </div>
+    </div>
+
+    <div class="tip reveal" style="max-width:680px;margin:28px auto 0">
+      <div class="tip-icon">💡</div>
+      <p>The active tab is always highlighted in <strong>blue</strong> with a filled icon. The bottom navigation bar is available on every main screen for instant access.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     9. QUICK TIPS
+════════════════════════════════════════ -->
+<section id="tips" style="background:#fff">
+  <div class="wrapper">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="sec-eyebrow" style="justify-content:center">⚡ Pro Tips</div>
+      <h2 class="sec-title">Get the most out of <span>Weather Now</span></h2>
+    </div>
+
+    <div class="reveal steps" style="max-width:720px;margin:0 auto">
+      <div class="step">
+        <div class="step-num">💡</div>
+        <div class="step-body">
+          <h3>Tap any day pill to switch days</h3>
+          <p>The SAT · SUN · MON · TUE · WED strip isn't just decoration — tap any pill to jump to that day's complete hourly forecast. The highlighted pill always shows which day you're viewing.</p>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.08s">
+        <div class="step-num">💡</div>
+        <div class="step-body">
+          <h3>Read the Temperature Trend chart</h3>
+          <p>The line chart on the Home screen shows how temperature changes across 24 hours with labelled data points. A rising curve towards the right means a warming afternoon or evening ahead.</p>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.16s">
+        <div class="step-num">💡</div>
+        <div class="step-body">
+          <h3>Use Favorites as your weather dashboard</h3>
+          <p>Save 3–5 cities you regularly care about — your home city, work city, a city a family member lives in — and your Favorites page becomes a personal multi-city weather dashboard that loads instantly.</p>
+          <span class="tag success">✓ Unlimited favorites</span>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.24s">
+        <div class="step-num">💡</div>
+        <div class="step-body">
+          <h3>Check "Feels Like" before heading out</h3>
+          <p>The <em>Feels like X°C</em> shown below the main temperature accounts for humidity and wind chill — this is what your body will actually sense, and is often more useful than the raw temperature reading.</p>
+        </div>
+      </div>
+      <div class="step" style="animation-delay:.32s">
+        <div class="step-num">💡</div>
+        <div class="step-body">
+          <h3>Star button state tells you everything</h3>
+          <p>An <strong>outlined ☆ star</strong> means the city is not yet in your favorites. A <strong>filled ⭐ gold star</strong> means it is already saved. No need to open the Favorites page to check.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer>
+  <div class="wrapper">
+    <div class="footer-logo">Weather<em>Now</em></div>
+    <p class="footer-sub">Real-time weather · 30 cities · Built for clarity</p>
+    <div class="footer-divider"></div>
+    <div style="display:flex;justify-content:center;gap:24px;margin-bottom:20px;flex-wrap:wrap">
+      <a href="#overview" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">OVERVIEW</a>
+      <a href="#getting-started" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">GET STARTED</a>
+      <a href="#home" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">HOME SCREEN</a>
+      <a href="#forecasts" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">FORECASTS</a>
+      <a href="#favorites" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">FAVORITES</a>
+      <a href="#tips" style="color:rgba(255,255,255,.35);font-size:11px;text-decoration:none;letter-spacing:.06em;font-weight:600">PRO TIPS</a>
+    </div>
+    <p class="footer-copy">© 2025 Weather Now · User Guide · All rights reserved</p>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
